@@ -53,21 +53,21 @@ async def start(dut):
 async def test_reset_and_oscillator(dut):
     await start(dut)
     assert int(dut.uo_out.value) == 0
-    # oscillator cycles in 8.5 clk periods (0.85 us), in units of 16. 5-stage range: 1.274 GHz at TRIM 7 -> 67, 0.616 GHz at TRIM 0 -> 32
+    # oscillator cycles in 8.5 clk periods (0.85 us), in units of 16. 5-stage range: 0.762 GHz at TRIM 7 -> 40, 0.301 GHz at TRIM 0 -> 16
     await setup(dut, SLOW, OSC, trim=7)
     fast, ovf, _ = await count(dut)
     await setup(dut, SLOW, OSC, trim=0)
     slow, _, _ = await count(dut)
-    # 3-stage range: 1.988 GHz at TRIM 7 -> 105; TRIM 0 does not oscillate
+    # 3-stage range: 1.188 GHz at TRIM 7 -> 63; TRIM 0 does not oscillate
     await setup(dut, FAST, OSC, trim=7)
     fast3, _, _ = await count(dut)
     await setup(dut, FAST, OSC, trim=0)
     dead, _, zero = await count(dut)
     dut._log.info(f"oscillator counts: 5 stages TRIM 7 {fast}, TRIM 0 {slow}; 3 stages TRIM 7 {fast3}, TRIM 0 {dead}")
-    assert ovf == 0 and abs(fast - 67) <= 2 and abs(slow - 32) <= 2 and abs(fast3 - 105) <= 2 and dead == 0 and zero == 1
+    assert ovf == 0 and abs(fast - 40) <= 2 and abs(slow - 16) <= 2 and abs(fast3 - 63) <= 2 and dead == 0 and zero == 1
     # a longer window overflows the 8-bit counter and says so
     await setup(dut, SLOW, OSC, trim=7)
-    _, ovf, zero = await count(dut, cycles=40)
+    _, ovf, zero = await count(dut, cycles=80)
     assert ovf == 1 and zero == 0
     # link off: the oscillator is stopped, nothing counts
     await setup(dut, IDLE, OSC, trim=7)
@@ -78,23 +78,23 @@ async def test_reset_and_oscillator(dut):
 @cocotb.test()
 async def test_eye_monitor(dut):
     await start(dut)
-    # 1.27 Gb/s (5-stage range, TRIM 7), sampled late in the bit (tap 5). Centre of the eye: no errors, half the bits are ones.
+    # 0.76 Gb/s (5-stage range, TRIM 7), sampled late in the bit (tap 5). Centre of the eye: no errors, half the bits are ones.
     await setup(dut, SLOW, ERR, trim=7, tap=5)
     errs, _, zero = await count(dut)
     assert errs == 0 and zero == 1
-    # threshold above the eye (code 60: +0.79 V against a level of 0.69 V): the slicer sees a constant 0; no errors are counted
+    # threshold above the eye (code 60: +0.79 V against a level of 0.68 V): the slicer sees a constant 0; no errors are counted
     errs_hi, _, _ = await count(dut, thr=60)
     assert errs_hi == 0
     # threshold below the eye (code 18: -0.79 V): a constant 1, every bit an error
     errs_lo, _, _ = await count(dut, thr=18)
-    assert errs_lo > 40
+    assert errs_lo > 25
     # the ones count tells the open eye from the constant level
     await setup(dut, SLOW, ONES, trim=7, tap=5)
     ones, _, _ = await count(dut)
     ones_hi, _, _ = await count(dut, thr=60)
-    assert 26 <= ones <= 42 and ones_hi == 0
-    # sampling in the data transition: errors
-    await setup(dut, SLOW, ERR, trim=7, tap=6)
+    assert 14 <= ones <= 27 and ones_hi == 0
+    # sampling in the data transition (3-stage range at 1.19 Gb/s, tap 4 lands just after the data edge): errors
+    await setup(dut, FAST, ERR, trim=7, tap=4)
     errs_x, _, _ = await count(dut)
     assert errs_x > 2
     # a small scan across threshold at the centre phase: the eye has a top and a bottom
@@ -107,8 +107,9 @@ async def test_eye_monitor(dut):
         if e == 0 and o > 0:
             height += 1
     dut._log.info(f"eye height at tap 5: {height} of 16 scanned codes")
-    assert 7 <= height <= 10                             # levels of +-0.69 V: codes 24 to 57 lie inside, 9 of the 16 scanned
-    # the rate limit: 1.63 Gb/s (3-stage range, TRIM 1) still passes at some tap, 1.77 Gb/s (TRIM 2) fails at every tap
+    assert 7 <= height <= 10                             # levels of +-0.68 V: codes 24 to 57 lie inside, 9 of the 16 scanned
+    # every setting that oscillates passes at some tap: the link is error-free up to the oscillator's top rate (1.19 Gb/s, 3-stage range,
+    # TRIM 7); the rate limit of the link lies above what the oscillator can set
     async def passes(trim):
         for tap in range(8):
             await setup(dut, FAST, ERR, trim=trim, tap=tap)
@@ -118,4 +119,4 @@ async def test_eye_monitor(dut):
             if e == 0 and 8 < o < 34:
                 return True
         return False
-    assert await passes(1) and not await passes(2)
+    assert await passes(1) and await passes(7)

@@ -1,14 +1,25 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tables of the fast block from the transistor-level simulations, one set per corner. thr_mv: slicer threshold (mV, differential
 at the slicer input) for each ladder code. f5, f3: oscillator frequency (GHz) for TRIM 0 to 7 with the ring closed over 5 or 3
-stages; 0 = that code does not oscillate. f_max_nrz: the highest error-free rate of the link. Generated; do not edit."""
+stages; 0 = that code does not oscillate. tapx: sampling instant of each delay-line tap after the data edge (s). f_max_nrz: the highest rate the
+link passed with an ideal clock. All values are post-layout (extracted tile) except thr_mv (schematic-level simulation of the slicer). Generated; do not edit."""
 TABLES = {
  "tt": {
   "label": "tt, 25 C, 3.3 V",
-  "swing": 0.69,
-  "tau": 4.8e-11,
-  "td": 6.2e-10,
-  "tap": 1.08e-10,
+  "swing": 0.68,
+  "tau": 1.01e-10,
+  "tapx": [
+   2.6e-10,
+   3.9e-10,
+   5.3e-10,
+   6.8e-10,
+   9e-10,
+   1.02e-09,
+   1.15e-09,
+   1.2299999999999999e-09
+  ],
+  "tap": 1.39e-10,
+  "jitter": 3e-11,
   "f_max_nrz": 1700000000.0,
   "thr_mv": [
    -812,
@@ -77,33 +88,43 @@ TABLES = {
    908
   ],
   "f5": [
-   0.616,
-   0.921,
-   1.087,
-   1.162,
-   1.212,
-   1.238,
-   1.26,
-   1.274
+   0.3015,
+   0.4877,
+   0.6026,
+   0.6684,
+   0.7066,
+   0.7311,
+   0.7484,
+   0.7616
   ],
   "f3": [
    0.0,
-   1.633,
-   1.771,
-   1.848,
-   1.906,
-   1.94,
-   1.969,
-   1.988
+   0.8321,
+   0.9781,
+   1.0616,
+   1.1102,
+   1.1437,
+   1.1688,
+   1.1883
   ]
  },
  "ss": {
   "label": "ss, 125 C, 3.0 V",
-  "swing": 0.87,
-  "tau": 7.4e-11,
-  "td": 9.6e-10,
-  "tap": 1.69e-10,
-  "f_max_nrz": 1040000000.0,
+  "swing": 0.93,
+  "tau": 1.08e-10,
+  "tapx": [
+   2.5e-10,
+   4.45e-10,
+   6.8e-10,
+   9.1e-10,
+   1.25e-09,
+   1.45e-09,
+   1.6499999999999999e-09,
+   1.78e-09
+  ],
+  "tap": 2.19e-10,
+  "jitter": 4.1e-11,
+  "f_max_nrz": 1120000000.0,
   "thr_mv": [
    -602,
    -602,
@@ -171,33 +192,43 @@ TABLES = {
    832
   ],
   "f5": [
-   0.532,
-   0.688,
-   0.745,
-   0.773,
-   0.791,
-   0.799,
-   0.804,
-   0.806
+   0.3191,
+   0.4207,
+   0.4564,
+   0.4752,
+   0.4858,
+   0.491,
+   0.4936,
+   0.4952
   ],
   "f3": [
-   0.948,
-   1.083,
-   1.153,
-   1.191,
-   1.216,
-   1.228,
-   1.234,
-   1.238
+   0.5217,
+   0.6523,
+   0.7026,
+   0.7308,
+   0.747,
+   0.7552,
+   0.7593,
+   0.7618
   ]
  },
  "ff": {
   "label": "ff, -40 C, 3.6 V",
-  "swing": 0.61,
-  "tau": 3.4e-11,
-  "td": 4.3e-10,
-  "tap": 7.5e-11,
-  "f_max_nrz": 2100000000.0,
+  "swing": 0.58,
+  "tau": 8.7e-11,
+  "tapx": [
+   1.7e-10,
+   2.6e-10,
+   3.6e-10,
+   4.6e-10,
+   6.2e-10,
+   7.1e-10,
+   8e-10,
+   8.6e-10
+  ],
+  "tap": 9.9e-11,
+  "jitter": 2.2e-11,
+  "f_max_nrz": 2200000000.0,
   "thr_mv": [
    -1100,
    -1100,
@@ -265,24 +296,24 @@ TABLES = {
    932
   ],
   "f5": [
-   0.657,
-   1.119,
-   1.431,
-   1.593,
-   1.709,
-   1.762,
-   1.799,
-   1.827
+   0.2585,
+   0.4878,
+   0.6605,
+   0.7902,
+   0.887,
+   0.9558,
+   1.0042,
+   1.0385
   ],
   "f3": [
    0.0,
    0.0,
-   2.558,
-   2.68,
-   2.788,
-   2.834,
-   2.877,
-   2.906
+   1.2033,
+   1.3468,
+   1.471,
+   1.5588,
+   1.6187,
+   1.6605
   ]
  }
 }

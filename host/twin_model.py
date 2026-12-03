@@ -6,8 +6,8 @@ import math
 
 from twin_tables import TABLES
 
-# Per corner: the tables of twin_tables.py plus the slicer's noise, offset and the clock jitter (not corner-fitted).
-PARAMS = {c: dict(t, noise=0.008, offset=0.0, jitter=6e-12) for c, t in TABLES.items()}
+# Per corner: the tables of twin_tables.py (which hold the sampling jitter) plus the slicer's noise and offset (not corner-fitted).
+PARAMS = {c: dict(t, noise=0.008, offset=0.0) for c, t in TABLES.items()}
 
 
 class Fast:
@@ -48,7 +48,7 @@ class Fast:
         src = c["src"]
         bad = 1.0 / ui > p["f_max_nrz"]
         thr_v = self.threshold(c["thr"])
-        x0 = c["tap"] * p["tap"] - p["td"]
+        x0 = p["tapx"][c["tap"]]
         events = 0
         for _ in range(nbits):
             sel = self.err_m if src == 0 else (self.r & 1) if src == 2 else int(src == 3)

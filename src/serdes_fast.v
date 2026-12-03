@@ -5,8 +5,9 @@
  * serdes_fast: BEHAVIOURAL MODEL of the fast block, for simulation and for the digital twin. On silicon this block
  * is custom layout (ring oscillator with a 3 or 5 stage range, TSPC PRBS-7 generator and checker, current-mode driver,
  * on-chip channel, clocked slicer with a threshold pair, delay line, threshold ladder, event select, divide-by-16).
- * The tables and numbers below are the transistor-level simulations at tt, 25 C, 3.3 V; host/twin_tables.py holds the
- * same tables for the slow and fast corners.
+ * The tables and numbers below are transistor-level simulations of the extracted layout at tt, 25 C, 3.3 V (the
+ * threshold table is the schematic-level simulation of the slicer); host/twin_tables.py holds the same tables for the slow
+ * and fast corners.
  *
  * What is modelled: the oscillator frequency against RANGE and TRIM (codes that do not oscillate give no clock); the
  * PRBS-7 stream; the channel as a single-pole settling waveform with the driver's swing; the slicer as a threshold
@@ -18,14 +19,12 @@
 `timescale 1ps / 1ps
 
 module serdes_fast #(
-    parameter real SWING_V    = 0.69,     // settled differential level at the slicer (plus and minus)
-    parameter real TAU_PS     = 48.0,     // channel time constant (10 to 90 % rise 105 ps)
-    parameter real TD_PS      = 620.0,    // clock to data at the slicer
-    parameter real TAP_PS     = 108.0,    // delay-line tap
+    parameter real SWING_V    = 0.68,     // settled differential level at the slicer (plus and minus)
+    parameter real TAU_PS     = 101.0,    // settling time constant at the slicer
     parameter real NOISE_V    = 0.008,    // slicer noise, one sigma
     parameter real OFFSET_V   = 0.0,      // slicer offset
-    parameter real JITTER_PS  = 6.0,      // sampling clock jitter against the data, one sigma
-    parameter real UI_MIN_PS  = 588.0     // 1.70 Gb/s: slicer and latch into the checker
+    parameter real JITTER_PS  = 30.0,     // sampling instant against the data edge, one sigma (the data edge moves with the pattern)
+    parameter real UI_MIN_PS  = 588.2     // 1.70 Gb/s: the highest rate the extracted link passed (ideal clock)
 ) (
     input  wire [5:0] thr,     // ladder code of the slicer threshold
     input  wire [2:0] tap,     // sampling phase: delay-line tap
@@ -42,23 +41,39 @@ module serdes_fast #(
     begin
       f_ghz = 0.0;
       if (!rng) case (t)
-        0: f_ghz = 0.616;
-        1: f_ghz = 0.921;
-        2: f_ghz = 1.087;
-        3: f_ghz = 1.162;
-        4: f_ghz = 1.212;
-        5: f_ghz = 1.238;
-        6: f_ghz = 1.260;
-        7: f_ghz = 1.274;
+        0: f_ghz = 0.301;
+        1: f_ghz = 0.488;
+        2: f_ghz = 0.603;
+        3: f_ghz = 0.668;
+        4: f_ghz = 0.707;
+        5: f_ghz = 0.731;
+        6: f_ghz = 0.748;
+        7: f_ghz = 0.762;
       endcase else case (t)
         0: f_ghz = 0.000;
-        1: f_ghz = 1.633;
-        2: f_ghz = 1.771;
-        3: f_ghz = 1.848;
-        4: f_ghz = 1.906;
-        5: f_ghz = 1.940;
-        6: f_ghz = 1.969;
-        7: f_ghz = 1.988;
+        1: f_ghz = 0.832;
+        2: f_ghz = 0.978;
+        3: f_ghz = 1.062;
+        4: f_ghz = 1.110;
+        5: f_ghz = 1.144;
+        6: f_ghz = 1.169;
+        7: f_ghz = 1.188;
+      endcase
+    end
+  endfunction
+  // ---- sampling instant of each delay-line tap after the data edge at the slicer, ps (post-layout: the taps are not evenly spaced)
+  function real tapx_ps(input [2:0] t);
+    begin
+      tapx_ps = 0.0;
+      case (t)
+        0: tapx_ps = 260.0;
+        1: tapx_ps = 390.0;
+        2: tapx_ps = 530.0;
+        3: tapx_ps = 680.0;
+        4: tapx_ps = 900.0;
+        5: tapx_ps = 1020.0;
+        6: tapx_ps = 1150.0;
+        7: tapx_ps = 1230.0;
       endcase
     end
   endfunction
@@ -172,7 +187,7 @@ module serdes_fast #(
       // settling waveform of this bit and its value at the sampling instant
       target  = g[0] ? SWING_V : -SWING_V;
       v_start = v_end;
-      x_ps    = tap * TAP_PS - TD_PS + jit;
+      x_ps    = tapx_ps(tap) + jit;
       x_ps    = x_ps - ui_ps * $floor(x_ps / ui_ps);          // position inside the bit
       v_s     = target + (v_start - target) * $exp(-x_ps / TAU_PS) + noise + OFFSET_V;
       v_end   = target + (v_start - target) * $exp(-ui_ps / TAU_PS);
