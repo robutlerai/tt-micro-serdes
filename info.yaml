@@ -1,0 +1,56 @@
+# Tiny Tapeout project information
+project:
+  title:        "SerDes PRBS loopback (controller shell)"      # Project title
+  author:       "Robutler"      # Your name
+  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
+  description:  "PRBS-7 transmitter to receiver loopback with error counter and lock flag; fast analog channel in progress"      # One line description of what your project does
+  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
+  clock_hz:     10000000      # Clock frequency in Hz (or 0 if not applicable)
+
+  # How many tiles your design occupies?
+  tiles: "micro"          # micro: a quarter-size experimental tile (clk, rst_n, ui_in, uo_out only)
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_robutler_serdes"
+
+  # List your project's source files here.
+  # Source files must be in ./src and you must list each source file separately, one per line.
+  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  source_files:
+    - "project.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
+pinout:
+  # Inputs
+  ui[0]: "inject error (rising edge)"
+  ui[1]: "clear error count"
+  ui[2]: "break channel"
+  ui[3]: "bit period[0]"
+  ui[4]: "bit period[1]"
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+
+  # Outputs
+  uo[0]: "TX serial bit"
+  uo[1]: "lock"
+  uo[2]: "error count[0]"
+  uo[3]: "error count[1]"
+  uo[4]: "error count[2]"
+  uo[5]: "error count[3]"
+  uo[6]: "error count[4]"
+  uo[7]: "error count[5]"
+
+  # Bidirectional pins
+  uio[0]: ""
+  uio[1]: ""
+  uio[2]: ""
+  uio[3]: ""
+  uio[4]: ""
+  uio[5]: ""
+  uio[6]: ""
+  uio[7]: ""
+
+# Do not change!
+yaml_version: 6
