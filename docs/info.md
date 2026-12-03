@@ -4,11 +4,12 @@ This micro tile is a serializer/deserializer (SerDes) test: a PRBS-7 (pseudo-ran
 x^7 + x^6 + 1) transmitter feeds an on-chip channel into a receiver that checks every bit. An error counter and a
 lock flag read out on the outputs; no analog pins are used.
 
-**Status: the fast analog channel is in progress.** This revision runs the loopback at the `clk` rate, one bit
-every 1, 2, 4 or 8 clocks, with the same pin map the analog revision will keep. The planned design adds an
-on-chip fast clock (a configurable ring oscillator with a frequency counter), a current-mode driver and
-receiver, a multilevel (PAM4) option, and an on-chip eye monitor that sweeps the sampling phase and the slicer
-threshold and counts errors at each point.
+**Status: controller shell; the analog design and the eye monitor are in progress.** This revision runs the
+loopback at the `clk` rate, one bit every 1, 2, 4 or 8 clocks. In progress: an on-chip fast clock (a configurable
+ring oscillator with a frequency counter), a current-mode driver and receiver, a multilevel (PAM4) option, and an
+on-chip eye monitor that sweeps the sampling phase and the slicer threshold and counts errors at each point, giving a
+2D eye with its width and height. Each measurement will be documented with what the host writes and reads, the
+simulated eye, the digital twin's predicted eye, and a column for the silicon result.
 
 The receiver is self-synchronising: it predicts each bit from the previous seven. One flipped bit on the
 channel counts as three errors.

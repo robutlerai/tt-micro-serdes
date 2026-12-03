@@ -3,7 +3,7 @@ project:
   title:        "SerDes PRBS loopback (controller shell)"      # Project title
   author:       "Robutler"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "PRBS-7 transmitter to receiver loopback with error counter and lock flag; fast analog channel in progress"      # One line description of what your project does
+  description:  "Controller shell; the fast analog channel, NRZ and PAM4, the on-chip eye monitor and the digital twin are in progress"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     10000000      # Clock frequency in Hz (or 0 if not applicable)
 
