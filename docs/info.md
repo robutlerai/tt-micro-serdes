@@ -26,56 +26,57 @@ predicts each bit from the previous seven, so one flipped bit on the channel cou
 
 ### The analog design (SIMULATED)
 
-- **Clock**: an on-chip ring oscillator (3, 5 or 7 stages, 3-bit trim), 2.0 GHz at tt 25 C 3.3 V (1.29 GHz at ss
-  125 C 3.0 V, 2.74 GHz at ff -40 C 3.6 V), with a divide-by-16 into a frequency counter.
-- **Transmitter**: PRBS-7 in true single-phase clock (TSPC) flip-flops, full-rate or half-rate (two generators on
-  both clock edges and a 2:1 mux); a current-mode (CML) driver for NRZ, a 2-bit driver for PAM4 (four levels).
-- **Channel**: a differential on-chip line, plus a logic loopback that bypasses the driver and receiver, so the rate
-  where errors start can be split between the analog channel and the logic.
-- **Receiver**: StrongARM samplers, one for NRZ and three for PAM4, with thresholds from a resistor ladder, and a
+The analog revision of this tile is full-rate NRZ with the on-chip eye monitor:
+
+- **Clock**: an on-chip ring oscillator with a 3-bit trim and a divide-by-16 into a frequency counter. Its range is
+  being sized so that, at every corner, it runs from a rate where the link locks error-free up past the link's limit.
+- **Transmitter**: PRBS-7 in true single-phase clock (TSPC) flip-flops at full rate, and a current-mode (CML) driver
+  biased from the on-chip bias cell.
+- **Channel**: a differential on-chip line.
+- **Receiver**: a StrongARM slicer with a second input pair that sets the decision threshold, and a
   self-synchronising checker.
 - **Eye monitor** (below).
 
-Highest error-free rate, simulated:
+Highest error-free link rate, simulated (the slicer and logic at an ideal clock):
 
-| Mode | tt 25 C 3.3 V | ss 125 C 3.0 V |
-|---|---|---|
-| Full-rate logic loopback | 2.45 Gb/s | 1.50 Gb/s |
-| Full-rate NRZ | 1.70 Gb/s | 1.04 Gb/s |
-| Full-rate PAM4 | 1.61 GBd (3.2 Gb/s) | 0.99 GBd (2.0 Gb/s) |
-| Half-rate logic loopback | 3.17 Gb/s | 1.95 Gb/s |
-| **Half-rate NRZ** | **3.36 Gb/s** | **1.92 Gb/s** |
-| **Half-rate PAM4** | **3.18 GBd (6.4 Gb/s)** | **1.95 GBd (3.9 Gb/s)** |
+| Mode | tt 25 C 3.3 V | ss 125 C 3.0 V | On this tile |
+|---|---|---|---|
+| **Full-rate NRZ** | **1.70 Gb/s** | **1.04 Gb/s** | yes |
+| Full-rate PAM4 | 1.61 GBd (3.2 Gb/s) | 0.99 GBd (2.0 Gb/s) | simulated, not on this tile |
+| Half-rate NRZ | 3.36 Gb/s | 1.92 Gb/s | simulated, not on this tile |
+| Half-rate PAM4 | 3.18 GBd (6.4 Gb/s) | 1.95 GBd (3.9 Gb/s) | simulated, not on this tile |
 
-The on-chip oscillator covers each of these rates at its corner. The full-rate limit is the sampler's reset time,
-not the analog eye; the half-rate path halves the sampler and logic rate.
+The full-rate limit is the slicer's reset time, not the analog eye. The half-rate and PAM4 results show what the same
+cells reach with more area than a micro tile offers.
 
-![SIMULATED half-rate NRZ eye and eye-monitor map, tt 25 C 3.3 V](eye-half-nrz-tt.png)
+![SIMULATED half-rate NRZ eye and eye-monitor map, tt 25 C 3.3 V (simulated, not on this tile)](eye-half-nrz-tt.png)
 
-![SIMULATED half-rate NRZ eye and eye-monitor map, ss 125 C 3.0 V](eye-half-nrz-ss.png)
+![SIMULATED half-rate NRZ eye and eye-monitor map, ss 125 C 3.0 V (simulated, not on this tile)](eye-half-nrz-ss.png)
 
-![SIMULATED half-rate PAM4 eye and eye-monitor map, tt 25 C 3.3 V](eye-half-pam4-tt.png)
+![SIMULATED half-rate PAM4 eye and eye-monitor map, tt 25 C 3.3 V (simulated, not on this tile)](eye-half-pam4-tt.png)
 
-Each figure shows the simulated differential eye at the samplers (left) and the eye-monitor map the chip is predicted
-to return at the same rate (right): errors per 127 symbols at each of 16 sampling phases and 64 threshold codes, at
-0.8 times that corner's highest rate. Dark is error-free: the open area is the eye.
+Each figure shows a simulated differential eye at the samplers (left) and the eye-monitor map predicted at the same
+rate (right): errors per 127 symbols at each sampling phase and threshold code, at 0.8 times that corner's highest
+rate. Dark is error-free: the open area is the eye. Figures for the full-rate NRZ eye of this tile follow with the
+layout.
 
 ### The eye monitor
 
-The receiver's sampling clock passes through a 16-tap delay line (108 ps per tap at tt; 75 to 169 ps over the
-corners) and a fine phase interpolator that splits each tap into four steps (32 to 37 ps at tt, 25 to 53 ps over the
-corners). The slicer threshold comes from a 64-code ladder (about 16 mV per code). For each (phase, threshold) point
-the host runs the PRBS for a fixed window and reads the error count: the zero-error region is the eye, its width in
-phase steps and its height in threshold codes. PAM4 gives three sub-eyes, one per slicer.
+The receiver's sampling clock passes through an 8-tap delay line (108 ps per tap at tt; 75 to 169 ps over the
+corners), so at 1.7 Gb/s the 8 taps span 1.47 unit intervals at 5 to 6 phases per interval, and the eye width is
+resolved to about +-0.09 unit interval. The slicer threshold comes from a 6-bit resistor ladder on the slicer's second
+input pair: monotonic at all three corners, about 42 mV per code at tt (36 mV ss, 47 mV ff) in its linear range, with
+the zero threshold at codes 40 to 41. The host uses the simulated threshold curve, not a straight line. For each
+(phase, threshold) point the host runs the PRBS for a fixed window and reads the error count: the zero-error region
+is the eye, its width in phase steps and its height in threshold codes.
 
 ## How we measure
 
 | Measurement | Host writes | Host reads | Reconstruction | SIMULATED (REDA SPICE) | Twin | Silicon |
 |---|---|---|---|---|---|---|
-| Oscillator frequency | stage count, trim; a window of N clocks | frequency counter (oscillator / 16) | f = 16 x count x f_clk / N | 2.0 GHz tt, 1.29 to 2.74 GHz over corners | pending | pending |
-| Highest error-free rate, per mode | mode (full/half rate, NRZ/PAM4, logic loopback); trim stepped up | error count per window | highest setting with zero errors, times the oscillator frequency | table above | pending | pending |
-| 2D eye | phase tap and fine step, threshold code, per point | error count per window | map of counts; width and height of the zero-error region | figures above | pending | pending |
-| PAM4 sub-eyes | as the 2D eye, per slicer | error count per window | three maps, one per slicer | figure above | pending | pending |
+| Oscillator frequency | trim; a window of N clocks | frequency counter (oscillator / 16) | f = 16 x count x f_clk / N | pending (oscillator range being sized) | pending | pending |
+| Highest error-free rate | trim stepped up from a locked rate | error count per window | highest setting with zero errors, times the oscillator frequency | 1.70 Gb/s tt, 1.04 Gb/s ss | pending | pending |
+| 2D eye | phase tap, threshold code, per point | error count per window | map of counts; width and height of the zero-error region | pending (full-rate NRZ figure) | pending | pending |
 
 ## How to test
 
