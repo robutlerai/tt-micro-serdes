@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "SerDes PRBS loopback (controller shell)"      # Project title
+  title:        "SerDes with on-chip eye monitor"      # Project title
   author:       "Robutler"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Controller shell; the full-rate NRZ link with its on-chip eye monitor and the digital twin are in progress"      # One line description of what your project does
+  description:  "PRBS-7 link over an on-chip channel with a 2D eye monitor: sampling phase x slicer threshold, error count per point"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     10000000      # Clock frequency in Hz (or 0 if not applicable)
 
@@ -18,29 +18,30 @@ project:
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "project.v"
+    - "serdes_fast.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: "inject error (rising edge)"
-  ui[1]: "clear error count"
-  ui[2]: "break channel"
-  ui[3]: "bit period[0]"
-  ui[4]: "bit period[1]"
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "threshold[0] / data[0] / read select"
+  ui[1]: "threshold[1] / data[1]"
+  ui[2]: "threshold[2] / data[2]"
+  ui[3]: "threshold[3] / data[3]"
+  ui[4]: "threshold[4] / data[4]"
+  ui[5]: "threshold[5] / register address"
+  ui[6]: "write"
+  ui[7]: "window"
 
   # Outputs
-  uo[0]: "TX serial bit"
-  uo[1]: "lock"
-  uo[2]: "error count[0]"
-  uo[3]: "error count[1]"
-  uo[4]: "error count[2]"
-  uo[5]: "error count[3]"
-  uo[6]: "error count[4]"
-  uo[7]: "error count[5]"
+  uo[0]: "count[0]"
+  uo[1]: "count[1]"
+  uo[2]: "count[2]"
+  uo[3]: "count[3]"
+  uo[4]: "count[4]"
+  uo[5]: "count[5] / window open"
+  uo[6]: "count[6] / overflow"
+  uo[7]: "count[7] / zero (lock)"
 
   # Bidirectional pins
   uio[0]: ""

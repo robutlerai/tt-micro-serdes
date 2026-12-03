@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+PROJECT_SOURCES = project.v serdes_fast.v
 
 ifneq ($(GATES),yes)
 
@@ -28,6 +28,8 @@ VERILOG_SOURCES += $(PDK_ROOT)/gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilo
 
 # this gets copied in by the GDS action workflow
 VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
+# the custom block is a black box in the netlist: its simulation model and the behavioural model it wraps
+VERILOG_SOURCES += $(PWD)/serdes_analog_model.v $(SRC_DIR)/serdes_fast.v
 
 endif
 
