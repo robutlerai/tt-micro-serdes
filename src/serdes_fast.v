@@ -19,12 +19,12 @@
 `timescale 1ps / 1ps
 
 module serdes_fast #(
-    parameter real SWING_V    = 0.68,     // settled differential level at the slicer (plus and minus)
-    parameter real TAU_PS     = 101.0,    // settling time constant at the slicer
+    parameter real SWING_V    = 0.442,     // settled differential level at the slicer (plus and minus)
+    parameter real TAU_PS     = 113.3,    // settling time constant at the slicer
     parameter real NOISE_V    = 0.008,    // slicer noise, one sigma
     parameter real OFFSET_V   = 0.0,      // slicer offset
-    parameter real JITTER_PS  = 30.0,     // sampling instant against the data edge, one sigma (the data edge moves with the pattern)
-    parameter real UI_MIN_PS  = 588.2     // 1.70 Gb/s: the highest rate the extracted link passed (ideal clock)
+    parameter real JITTER_PS  = 34.0,     // sampling instant against the data edge, one sigma (the data edge moves with the pattern)
+    parameter real UI_MIN_PS  = 588.2     // 1.70 Gb/s: the model's link limit, above every rate the oscillator sets
 ) (
     input  wire [5:0] thr,     // ladder code of the slicer threshold
     input  wire [2:0] tap,     // sampling phase: delay-line tap
@@ -41,23 +41,23 @@ module serdes_fast #(
     begin
       f_ghz = 0.0;
       if (!rng) case (t)
-        0: f_ghz = 0.301;
-        1: f_ghz = 0.488;
-        2: f_ghz = 0.603;
-        3: f_ghz = 0.668;
-        4: f_ghz = 0.707;
-        5: f_ghz = 0.731;
-        6: f_ghz = 0.748;
-        7: f_ghz = 0.762;
+        0: f_ghz = 0.270;
+        1: f_ghz = 0.432;
+        2: f_ghz = 0.530;
+        3: f_ghz = 0.595;
+        4: f_ghz = 0.636;
+        5: f_ghz = 0.664;
+        6: f_ghz = 0.683;
+        7: f_ghz = 0.698;
       endcase else case (t)
         0: f_ghz = 0.000;
-        1: f_ghz = 0.832;
-        2: f_ghz = 0.978;
-        3: f_ghz = 1.062;
-        4: f_ghz = 1.110;
-        5: f_ghz = 1.144;
-        6: f_ghz = 1.169;
-        7: f_ghz = 1.188;
+        1: f_ghz = 0.713;
+        2: f_ghz = 0.829;
+        3: f_ghz = 0.911;
+        4: f_ghz = 0.966;
+        5: f_ghz = 1.005;
+        6: f_ghz = 1.033;
+        7: f_ghz = 1.055;
       endcase
     end
   endfunction
@@ -66,14 +66,14 @@ module serdes_fast #(
     begin
       tapx_ps = 0.0;
       case (t)
-        0: tapx_ps = 260.0;
-        1: tapx_ps = 390.0;
-        2: tapx_ps = 530.0;
-        3: tapx_ps = 680.0;
-        4: tapx_ps = 900.0;
-        5: tapx_ps = 1020.0;
-        6: tapx_ps = 1150.0;
-        7: tapx_ps = 1230.0;
+        0: tapx_ps = 264.0;
+        1: tapx_ps = 405.0;
+        2: tapx_ps = 572.0;
+        3: tapx_ps = 714.0;
+        4: tapx_ps = 948.0;
+        5: tapx_ps = 1087.0;
+        6: tapx_ps = 1223.0;
+        7: tapx_ps = 1324.0;
       endcase
     end
   endfunction

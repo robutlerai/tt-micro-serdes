@@ -38,18 +38,18 @@ module tt_um_robutler_serdes (VPWR,
     .\uo_out[5] (uo_out[5]),
     .\uo_out[6] (uo_out[6]),
     .\uo_out[7] (uo_out[7]),
+    .se(se),
     .so(so),
     .sc(sc),
-    .se(se),
-    .seed(seed),
-    .s3(s3),
-    .s5(s5),
+    .\tap[0] (tap[0]),
     .\tap[1] (tap[1]),
     .\tap[2] (tap[2]),
-    .\tap[0] (tap[0]),
+    .s3(s3),
+    .s5(s5),
+    .seed(seed),
     .\trim[0] (trim[0]),
-    .\trim[2] (trim[2]),
     .\trim[1] (trim[1]),
+    .\trim[2] (trim[2]),
     .evt(evt));
  serdes_analog u_ana (
     .VDD(VPWR),
@@ -120,18 +120,18 @@ module serdes_slow10 (clk,
     \uo_out[5] ,
     \uo_out[6] ,
     \uo_out[7] ,
+    se,
     so,
     sc,
-    se,
-    seed,
-    s3,
-    s5,
+    \tap[0] ,
     \tap[1] ,
     \tap[2] ,
-    \tap[0] ,
+    s3,
+    s5,
+    seed,
     \trim[0] ,
-    \trim[2] ,
     \trim[1] ,
+    \trim[2] ,
     evt);
  input clk;
  input rst_n;
@@ -151,18 +151,18 @@ module serdes_slow10 (clk,
  output \uo_out[5] ;
  output \uo_out[6] ;
  output \uo_out[7] ;
+ output se;
  output so;
  output sc;
- output se;
- output seed;
- output s3;
- output s5;
+ output \tap[0] ;
  output \tap[1] ;
  output \tap[2] ;
- output \tap[0] ;
+ output s3;
+ output s5;
+ output seed;
  output \trim[0] ;
- output \trim[2] ;
  output \trim[1] ;
+ output \trim[2] ;
  input evt;
  wire \cnt[7] ;
  wire \cnt[6] ;

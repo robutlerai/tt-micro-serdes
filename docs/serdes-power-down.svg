@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Inter,Arial,sans-serif">
+  <title>serdes power-down: what register 0 bit 1 stops and what stays powered</title>
+  <rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333333"/></marker>
+  </defs>
+
+  <!-- supply -->
+  <rect x="20" y="20" width="1160" height="34" rx="4" fill="#f2f2f2" stroke="#555555"/>
+  <text x="600" y="43" font-size="16" text-anchor="middle" fill="#111111">VPWR and VGND reach every block directly. No switch cells, no switched rail: every block below stays on the supply in reset.</text>
+
+  <!-- pins -->
+  <text x="40" y="112" font-size="15" fill="#111111" font-weight="600">Pins</text>
+  <text x="40" y="136" font-size="14" fill="#111111">clk</text>
+  <text x="40" y="158" font-size="14" fill="#111111">rst_n</text>
+  <text x="40" y="180" font-size="14" fill="#111111">ui_in[7:0]</text>
+  <line x1="115" y1="152" x2="160" y2="152" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+
+  <!-- standard-cell block -->
+  <rect x="165" y="80" width="300" height="250" rx="6" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <text x="315" y="104" font-size="15" text-anchor="middle" font-weight="600" fill="#111111">Standard-cell block</text>
+  <text x="180" y="130" font-size="13" fill="#111111">register 0, register 1 (latches)</text>
+  <text x="180" y="149" font-size="13" fill="#111111">rst_n low clears both: bit 1 = 0</text>
+  <text x="180" y="174" font-size="13" fill="#111111">s3 = r0[1] AND r0[0]</text>
+  <text x="180" y="193" font-size="13" fill="#111111">s5 = r0[1] AND NOT r0[0]</text>
+  <text x="180" y="218" font-size="13" fill="#111111">seed = NOT ui_in[7]: holds the</text>
+  <text x="180" y="236" font-size="13" fill="#111111">generator in its start state</text>
+  <text x="180" y="261" font-size="13" fill="#111111">window and event counter</text>
+  <text x="180" y="290" font-size="13" fill="#111111" font-style="italic">Stays powered: clocked by clk,</text>
+  <text x="180" y="308" font-size="13" fill="#111111" font-style="italic">it holds the registers.</text>
+
+  <line x1="465" y1="183" x2="540" y2="183" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="502" y="175" font-size="13" text-anchor="middle" fill="#111111">s3, s5</text>
+  <line x1="465" y1="227" x2="540" y2="285" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="488" y="270" font-size="13" text-anchor="middle" fill="#111111">seed</text>
+
+  <!-- stopped group -->
+  <rect x="545" y="80" width="635" height="300" rx="6" fill="#ffffff" stroke="#111111" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="862" y="104" font-size="15" text-anchor="middle" font-weight="600" fill="#111111">Stopped when register 0 bit 1 = 0 (and in reset)</text>
+  <rect x="565" y="125" width="170" height="80" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="650" y="150" font-size="14" text-anchor="middle" fill="#111111">ring oscillator</text>
+  <text x="650" y="170" font-size="12" text-anchor="middle" fill="#111111">s3 = s5 = 0: neither ring</text>
+  <text x="650" y="186" font-size="12" text-anchor="middle" fill="#111111">closes, no clock</text>
+  <line x1="735" y1="150" x2="790" y2="150" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="795" y="125" width="170" height="50" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="880" y="155" font-size="14" text-anchor="middle" fill="#111111">TX clock buffers 1, 2</text>
+  <line x1="965" y1="150" x2="1010" y2="150" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="1015" y="125" width="150" height="50" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="1090" y="146" font-size="14" text-anchor="middle" fill="#111111">generators a, b</text>
+  <text x="1090" y="164" font-size="12" text-anchor="middle" fill="#111111">PRBS-7, no clock</text>
+  <line x1="735" y1="185" x2="790" y2="235" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="795" y="215" width="170" height="50" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="880" y="245" font-size="14" text-anchor="middle" fill="#111111">delay line (8 taps)</text>
+  <line x1="965" y1="240" x2="1010" y2="240" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="1015" y="215" width="150" height="50" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="1090" y="245" font-size="14" text-anchor="middle" fill="#111111">RX clock buffers 1, 2</text>
+  <line x1="1090" y1="265" x2="1090" y2="300" stroke="#333333" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="795" y="305" width="370" height="55" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="980" y="328" font-size="14" text-anchor="middle" fill="#111111">slicer, checkers 1 to 3, event select</text>
+  <text x="980" y="347" font-size="12" text-anchor="middle" fill="#111111">clocked circuits: no clock, no switching current</text>
+  <text x="565" y="240" font-size="12" fill="#111111">Everything here is clocked</text>
+  <text x="565" y="256" font-size="12" fill="#111111">from the ring oscillator.</text>
+  <text x="565" y="280" font-size="12" fill="#111111">Most of the running current</text>
+  <text x="565" y="296" font-size="12" fill="#111111">(8.2 mA at the top rate, tt)</text>
+  <text x="565" y="312" font-size="12" fill="#111111">is this switching.</text>
+
+  <!-- stays powered group -->
+  <rect x="20" y="410" width="1160" height="250" rx="6" fill="#ffffff" stroke="#111111" stroke-width="2"/>
+  <text x="600" y="434" font-size="15" text-anchor="middle" font-weight="600" fill="#111111">Stays powered and draws current with bit 1 = 0 and in reset: 1.54 mA (tt, post-layout simulation)</text>
+  <rect x="40" y="455" width="260" height="90" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="170" y="478" font-size="14" text-anchor="middle" fill="#111111">bias</text>
+  <text x="170" y="500" font-size="12" text-anchor="middle" fill="#111111">reference current, no enable input;</text>
+  <text x="170" y="516" font-size="12" text-anchor="middle" fill="#111111">sets the driver tails and the</text>
+  <text x="170" y="532" font-size="12" text-anchor="middle" fill="#111111">oscillator's current mirrors</text>
+  <rect x="320" y="455" width="270" height="90" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="455" y="478" font-size="14" text-anchor="middle" fill="#111111">driver</text>
+  <text x="455" y="500" font-size="12" text-anchor="middle" fill="#111111">current-mode: its two tail currents flow</text>
+  <text x="455" y="516" font-size="12" text-anchor="middle" fill="#111111">through the load resistors whether</text>
+  <text x="455" y="532" font-size="12" text-anchor="middle" fill="#111111">or not the data toggles</text>
+  <rect x="610" y="455" width="270" height="90" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="745" y="478" font-size="14" text-anchor="middle" fill="#111111">ring oscillator current mirrors</text>
+  <text x="745" y="500" font-size="12" text-anchor="middle" fill="#111111">the current reference of the</text>
+  <text x="745" y="516" font-size="12" text-anchor="middle" fill="#111111">current-starved stages stays biased</text>
+  <text x="745" y="532" font-size="12" text-anchor="middle" fill="#111111">while the ring is open</text>
+  <rect x="900" y="455" width="260" height="90" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="1030" y="478" font-size="14" text-anchor="middle" fill="#111111">divide-by-16 (dividers a to d)</text>
+  <text x="1030" y="500" font-size="12" text-anchor="middle" fill="#111111">dynamic flip-flops with no clock:</text>
+  <text x="1030" y="516" font-size="12" text-anchor="middle" fill="#111111">they run on their own in reset</text>
+  <text x="1030" y="532" font-size="12" text-anchor="middle" fill="#111111">(0.8 mA peak-to-peak ripple)</text>
+  <rect x="40" y="565" width="400" height="75" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="240" y="588" font-size="14" text-anchor="middle" fill="#111111">threshold ladder and ladder switches</text>
+  <text x="240" y="610" font-size="12" text-anchor="middle" fill="#111111">resistor ladder on the supply, set by ui_in[5:0];</text>
+  <text x="240" y="626" font-size="12" text-anchor="middle" fill="#111111">no enable input</text>
+  <rect x="460" y="565" width="700" height="75" rx="4" fill="#ffffff" stroke="#111111"/>
+  <text x="810" y="588" font-size="14" text-anchor="middle" fill="#111111">standard-cell block</text>
+  <text x="810" y="610" font-size="12" text-anchor="middle" fill="#111111">clocked by clk; it holds the configuration and the counter, and drives s3, s5 and seed</text>
+  <text x="810" y="626" font-size="12" text-anchor="middle" fill="#111111">(shown at the top left)</text>
+
+  <text x="600" y="700" font-size="14" text-anchor="middle" fill="#111111">Drawn from the tile's transistor netlist and gate-level netlist. Currents: post-layout simulation of the extracted tile, typical corner (tt, 25 C, 3.3 V).</text>
+  <text x="600" y="724" font-size="14" text-anchor="middle" fill="#111111">This tile is not power-gated: the supply stays on in reset.</text>
+</svg>

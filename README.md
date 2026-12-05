@@ -22,4 +22,4 @@ gf180mcuD, and are published by the `custom_gds` workflow as they are.
 
 Provenance: devices drawn by REDA's GF180MCU device generator (engine tree 107e824e6dfed3c315059f56f344859f2a8ea957);
 standard cells from gf180mcu_fd_sc_mcu7t5v0. Checks on the published layout: REDA DRC and device-level LVS (match,
-1,450 devices), and Tiny Tapeout's precheck (13 of 13).
+1,461 devices), and Tiny Tapeout's precheck (13 of 13).
