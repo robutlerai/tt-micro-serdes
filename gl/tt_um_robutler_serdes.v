@@ -1,7 +1,8 @@
 // tt_um_robutler_serdes: gate-level netlist of the tile.
 // u_dig is the standard-cell block (placed and routed by REDA; its netlist below is REDA's, from the routed layout).
 // u_ana is the custom block (oscillator, PRBS-7 generator and checker, driver, channel, slicer, delay line, threshold
-// ladder, event select, divide-by-16): transistor-level layout, a black box here; test/serdes_analog_model.v models it.
+// ladder, event select, divide-by-16): transistor-level layout on a switched supply (ENB high = off), a black box here;
+// test/serdes_analog_model.v models it.
 module tt_um_robutler_serdes (VPWR,
     VGND,
     clk,
@@ -17,9 +18,9 @@ module tt_um_robutler_serdes (VPWR,
 
  wire [2:0] tap;
  wire [2:0] trim;
- wire s3, s5, se, so, sc, seed, evt;
+ wire s3, s5, se, so, sc, seed, evt, enb;
 
- serdes_slow10 u_dig (
+ serdes_slow12 u_dig (
     .clk(clk),
     .rst_n(rst_n),
     .\ui_in[0] (ui_in[0]),
@@ -38,18 +39,19 @@ module tt_um_robutler_serdes (VPWR,
     .\uo_out[5] (uo_out[5]),
     .\uo_out[6] (uo_out[6]),
     .\uo_out[7] (uo_out[7]),
-    .se(se),
     .so(so),
     .sc(sc),
-    .\tap[0] (tap[0]),
-    .\tap[1] (tap[1]),
-    .\tap[2] (tap[2]),
+    .se(se),
+    .seed(seed),
     .s3(s3),
     .s5(s5),
-    .seed(seed),
+    .\tap[1] (tap[1]),
+    .\tap[2] (tap[2]),
+    .\tap[0] (tap[0]),
     .\trim[0] (trim[0]),
-    .\trim[1] (trim[1]),
     .\trim[2] (trim[2]),
+    .\trim[1] (trim[1]),
+    .enb(enb),
     .evt(evt));
  serdes_analog u_ana (
     .VDD(VPWR),
@@ -72,12 +74,13 @@ module tt_um_robutler_serdes (VPWR,
     .SO(so),
     .SC(sc),
     .SEED(seed),
-    .EVT(evt));
+    .EVT(evt),
+    .ENB(enb));
 endmodule
 
 `ifndef SIM
 (* blackbox *)
-module serdes_analog (VDD, VSS, D0, D1, D2, D3, D4, D5, TAP0, TAP1, TAP2, TRIM0, TRIM1, TRIM2, S3, S5, SE, SO, SC, SEED, EVT);
+module serdes_analog (VDD, VSS, D0, D1, D2, D3, D4, D5, TAP0, TAP1, TAP2, TRIM0, TRIM1, TRIM2, S3, S5, SE, SO, SC, SEED, EVT, ENB);
  inout VDD;
  inout VSS;
  input D0;
@@ -99,10 +102,11 @@ module serdes_analog (VDD, VSS, D0, D1, D2, D3, D4, D5, TAP0, TAP1, TAP2, TRIM0,
  input SC;
  input SEED;
  output EVT;
+ input ENB;
 endmodule
 `endif
 
-module serdes_slow10 (clk,
+module serdes_slow12 (clk,
     rst_n,
     \ui_in[0] ,
     \ui_in[1] ,
@@ -120,18 +124,19 @@ module serdes_slow10 (clk,
     \uo_out[5] ,
     \uo_out[6] ,
     \uo_out[7] ,
-    se,
     so,
     sc,
-    \tap[0] ,
-    \tap[1] ,
-    \tap[2] ,
+    se,
+    seed,
     s3,
     s5,
-    seed,
+    \tap[1] ,
+    \tap[2] ,
+    \tap[0] ,
     \trim[0] ,
-    \trim[1] ,
     \trim[2] ,
+    \trim[1] ,
+    enb,
     evt);
  input clk;
  input rst_n;
@@ -151,18 +156,19 @@ module serdes_slow10 (clk,
  output \uo_out[5] ;
  output \uo_out[6] ;
  output \uo_out[7] ;
- output se;
  output so;
  output sc;
- output \tap[0] ;
- output \tap[1] ;
- output \tap[2] ;
+ output se;
+ output seed;
  output s3;
  output s5;
- output seed;
+ output \tap[1] ;
+ output \tap[2] ;
+ output \tap[0] ;
  output \trim[0] ;
- output \trim[1] ;
  output \trim[2] ;
+ output \trim[1] ;
+ output enb;
  input evt;
  wire \cnt[7] ;
  wire \cnt[6] ;
@@ -172,6 +178,8 @@ module serdes_slow10 (clk,
  wire \cnt[2] ;
  wire \cnt[1] ;
  wire \cnt[0] ;
+ wire en;
+ wire evti;
  wire gate;
  wire path0;
  wire path1;
@@ -285,15 +293,15 @@ module serdes_slow10 (clk,
     .Z(crn));
  gf180mcu_fd_sc_mcu7t5v0__inv_1 u22 (.I(\cnt[0] ),
     .ZN(d0));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u23 (.CLK(evt),
-    .Q(\cnt[0] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u23 (.Q(\cnt[0] ),
+    .CLK(evti),
     .RN(crn),
     .D(d0));
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u24 (.A1(\cnt[1] ),
     .A2(\cnt[0] ),
     .Z(d1));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u25 (.CLK(evt),
-    .Q(\cnt[1] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u25 (.Q(\cnt[1] ),
+    .CLK(evti),
     .RN(crn),
     .D(d1));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u26 (.A1(\cnt[1] ),
@@ -302,8 +310,8 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u27 (.A1(\cnt[2] ),
     .A2(c2),
     .Z(d2));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u28 (.CLK(evt),
-    .Q(\cnt[2] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u28 (.Q(\cnt[2] ),
+    .CLK(evti),
     .RN(crn),
     .D(d2));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u29 (.A1(\cnt[2] ),
@@ -312,8 +320,8 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u30 (.A1(\cnt[3] ),
     .A2(c3),
     .Z(d3));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u31 (.CLK(evt),
-    .Q(\cnt[3] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u31 (.Q(\cnt[3] ),
+    .CLK(evti),
     .RN(crn),
     .D(d3));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u32 (.A1(\cnt[3] ),
@@ -322,8 +330,8 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u33 (.A1(\cnt[4] ),
     .A2(c4),
     .Z(d4));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u34 (.CLK(evt),
-    .Q(\cnt[4] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u34 (.Q(\cnt[4] ),
+    .CLK(evti),
     .RN(crn),
     .D(d4));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u35 (.A1(\cnt[4] ),
@@ -332,8 +340,8 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u36 (.A1(\cnt[5] ),
     .A2(c5),
     .Z(d5));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u37 (.CLK(evt),
-    .Q(\cnt[5] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u37 (.Q(\cnt[5] ),
+    .CLK(evti),
     .RN(crn),
     .D(d5));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u38 (.A1(\cnt[5] ),
@@ -342,8 +350,8 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u39 (.A1(\cnt[6] ),
     .A2(c6),
     .Z(d6));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u40 (.CLK(evt),
-    .Q(\cnt[6] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u40 (.Q(\cnt[6] ),
+    .CLK(evti),
     .RN(crn),
     .D(d6));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u41 (.A1(\cnt[6] ),
@@ -352,8 +360,8 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__xor2_1 u42 (.A1(\cnt[7] ),
     .A2(c7),
     .Z(d7));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u43 (.CLK(evt),
-    .Q(\cnt[7] ),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u43 (.Q(\cnt[7] ),
+    .CLK(evti),
     .RN(crn),
     .D(d7));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u44 (.A1(\cnt[7] ),
@@ -362,7 +370,7 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__or2_1 u45 (.A2(c8),
     .Z(dov),
     .A1(ovf));
- gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u46 (.CLK(evt),
+ gf180mcu_fd_sc_mcu7t5v0__dffrnq_1 u46 (.CLK(evti),
     .RN(crn),
     .D(dov),
     .Q(ovf));
@@ -418,11 +426,11 @@ module serdes_slow10 (clk,
  gf180mcu_fd_sc_mcu7t5v0__inv_1 u60 (.I(path0),
     .ZN(p0n));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u61 (.Z(s5),
-    .A1(path1),
+    .A1(en),
     .A2(p0n));
  gf180mcu_fd_sc_mcu7t5v0__and2_1 u62 (.Z(s3),
-    .A2(path0),
-    .A1(path1));
+    .A1(en),
+    .A2(path0));
  gf180mcu_fd_sc_mcu7t5v0__inv_1 u63 (.I(src0),
     .ZN(s0n));
  gf180mcu_fd_sc_mcu7t5v0__inv_1 u64 (.I(src1),
@@ -439,4 +447,12 @@ module serdes_slow10 (clk,
     .A1(gate),
     .A3(src0),
     .A2(src1));
+ gf180mcu_fd_sc_mcu7t5v0__and2_1 g1 (.A2(rst_n),
+    .Z(en),
+    .A1(path1));
+ gf180mcu_fd_sc_mcu7t5v0__inv_1 g2 (.ZN(enb),
+    .I(en));
+ gf180mcu_fd_sc_mcu7t5v0__and2_1 g4 (.A1(evt),
+    .A2(en),
+    .Z(evti));
 endmodule
