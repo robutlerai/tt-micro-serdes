@@ -2,7 +2,8 @@
  * Copyright (c) 2026 Robutler
  * SPDX-License-Identifier: Apache-2.0
  *
- * serdes_analog: SIMULATION MODEL of the custom block as the gate-level netlist instantiates it (gl/tt_um_robutler_serdes.v).
+ * tileGvw1_ANA: SIMULATION MODEL of the custom block as the gate-level netlist instantiates it (gl/tt_um_robutler_serdes.v),
+ * under the layout's own cell name.
  * On silicon this block is transistor-level layout. Here its pins are mapped onto the behavioural model src/serdes_fast.v:
  * the one-hot ring selects S3 / S5 back to PATH, the one-hot event selects SE / SO / SC back to SRC and the window.
  * The block has no reset pin; the model starts its state once at time zero. ENB high switches the block's supply off
@@ -11,7 +12,7 @@
 `default_nettype none
 `timescale 1ps / 1ps
 
-module serdes_analog (
+module tileGvw1_ANA (
     inout  wire VDD,
     inout  wire VSS,
     input  wire D0, D1, D2, D3, D4, D5,   // threshold ladder code

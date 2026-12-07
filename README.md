@@ -12,7 +12,8 @@ sampling phase and slicer threshold. See [docs/info.md](docs/info.md).
 |---|---|
 | `gds/tt_um_robutler_serdes.gds` | The tile layout: a custom transistor-level block, a standard-cell block and the power rows. Metal1 to Metal3 only. |
 | `lef/tt_um_robutler_serdes.lef` | The tile abstract: 18 pins on the east edge and the four Metal3 power rows. |
-| `gl/tt_um_robutler_serdes.v` | The gate-level netlist: the standard-cell block and the custom block as one instance. |
+| `gl/tt_um_robutler_serdes.v` | The gate-level netlist: one module, every standard cell powered, the custom cells as black box instances named as in the GDS. |
+| `lvs/` | LVS of the layout against `gl/` with the custom cells as black boxes, its script and result, and the tile's extracted SPICE. |
 | `src/` | The RTL of the slow side (`project.v`) and a behavioural model of the custom block (`serdes_fast.v`). |
 | `test/` | cocotb tests for the RTL and for the gate-level netlist (`serdes_analog_model.v` models the custom block there). |
 | `host/` | Host scripts: register access, oscillator and link-rate measurement, the eye scan, and the behavioural twin. |
